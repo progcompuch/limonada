@@ -1,0 +1,251 @@
+---
+import '../styles/global.css';
+import { sitio } from '../lib/textos';
+import { url } from '../lib/paths';
+import Sticker from '../components/Sticker.astro';
+import { equiposHome, experienciasHome } from '../lib/sections';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Para la página 404: que los buscadores no la guarden */
+  noindex?: boolean;
+}
+
+const { title, description = sitio.lead, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} · ${sitio.tabTitle}` : sitio.tabTitle;
+const path = Astro.url.pathname;
+
+// La vista previa al compartir un enlace (WhatsApp, Telegram, Instagram...) pide direcciones completas.
+const pageUrl = new URL(path, Astro.site).href;
+const shareImage = new URL(url('/og.png'), Astro.site).href;
+
+// `section`: la carpeta de la sección, para marcarla en cualquiera de sus páginas.
+const nav = [
+  { href: equiposHome, label: sitio.menu.equipos, section: url('/equipos/') },
+  { href: experienciasHome, label: sitio.menu.experiencias, section: url('/experiencias/') },
+  { href: url('/#acerca'), label: sitio.menu.acerca, section: null },
+];
+const isCurrent = (section: string | null) => section !== null && path.startsWith(section);
+
+// El correo nunca va escrito en el HTML, para que los bots que leen páginas buscando "@" no lo
+// encuentren: va con XOR y en base64, y el script del final lo arma al apretar "Mostrar correo".
+const EMAIL_KEY = 23;
+const emailCode = Buffer.from([...sitio.links.email].map((c) => c.charCodeAt(0) ^ EMAIL_KEY)).toString('base64');
+const instagramHandle = '@' + sitio.links.instagram.replace(/\/+$/, '').split('/').pop();
+---
+
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fdfcf8" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={pageUrl} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={sitio.tabTitle} />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={pageUrl} />}
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={sitio.shareImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={url('/fonts/ibm-plex-sans-latin.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={url('/favicon.png')} type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+  </head>
+  <body class="font-sans antialiased min-h-screen flex flex-col">
+    <!-- NAVBAR: papel sólido, sin transparencias -->
+    <header class="w-full fixed top-0 left-0 z-50 bg-paper border-b-[1.5px] border-ink">
+      <nav class="sheet py-4 flex items-center justify-between gap-4">
+        <a href={url('/')} class="group flex items-center gap-2.5" aria-label={`${sitio.logo} ${sitio.logoSmall}, inicio`}>
+          <img
+            src={url('/stickers/logo.webp')}
+            alt=""
+            width="112"
+            height="112"
+            class="w-10 h-10 md:w-11 md:h-11 -my-2 -rotate-6 group-hover:rotate-6 transition-[rotate] duration-300 drop-shadow-[0_2px_2px_rgba(28,37,48,0.25)]"
+          />
+          <span class="flex items-baseline gap-2 group-hover:opacity-80">
+          <span class="text-2xl md:text-[1.7rem] font-semibold tracking-tight logo-font text-ink">{sitio.logo}</span>
+          <span class="text-xs uppercase tracking-widest text-margin font-semibold">{sitio.logoSmall}</span>
+          </span>
+        </a>
+        <div class="flex items-center gap-5 lg:gap-8">
+          <ul class="hidden md:flex gap-5 lg:gap-6 whitespace-nowrap text-sm text-ink-muted">
+            {nav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class:list={['hover:text-ink transition-colors', isCurrent(item.section) && 'text-ink marker']}
+                  aria-current={isCurrent(item.section) ? 'true' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            href={sitio.links.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-xs btn-secondary btn-instagram text-sm"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
+            </svg>
+            {sitio.menu.instagram}
+          </a>
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            class="md:hidden flex items-center justify-center w-9 h-9 text-ink"
+            aria-label="Abrir menú"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+      <div id="mobile-menu" class="hidden md:hidden border-t border-rule bg-paper px-6 py-2">
+        {nav.map((item) => (
+          <a href={item.href} class="block py-3 text-sm text-ink-soft hover:text-ink border-b border-rule">
+            {item.label}
+          </a>
+        ))}
+        <div class="py-4">
+          <a href={sitio.links.instagram} target="_blank" rel="noopener noreferrer" class="block w-full text-center px-4 py-3 rounded-xs btn-secondary text-sm">
+            {sitio.menu.instagram}
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- FOOTER: la tapa de cartón del cuaderno -->
+    <footer class="relative bg-pen-dark text-white border-t-[1.5px] border-ink">
+      <!-- la rana durmiendo, pegada en el borde de la tapa -->
+      <div class="sheet relative" aria-hidden="true">
+        <Sticker name="eepy" rotate={8} class="absolute right-4 md:right-8 -top-14 md:-top-20 w-24 md:w-32" />
+      </div>
+      <div class="sheet py-12">
+        <div class="grid gap-8 md:grid-cols-12">
+          <div class="md:col-span-4">
+            <p class="text-2xl font-semibold tracking-tight logo-font mb-3">
+              {sitio.logo} <span class="text-sm uppercase tracking-widest font-sans font-semibold text-marker">{sitio.logoSmall}</span>
+            </p>
+            <p class="text-sm text-white/75 max-w-md">{sitio.lead}.</p>
+          </div>
+          <nav aria-label="Navegación del pie" class="md:col-span-2 md:border-l md:border-white/20 md:pl-8">
+            <p class="text-xs uppercase tracking-widest text-white/55 mb-3">{sitio.footer.navigation}</p>
+            <ul class="space-y-2 text-sm text-white/85">
+              {nav.map((item) => (
+                <li><a href={item.href} class="hover:text-marker">{item.label}</a></li>
+              ))}
+            </ul>
+          </nav>
+          <div class="md:col-span-3 md:border-l md:border-white/20 md:pl-8">
+            <p class="text-xs uppercase tracking-widest text-white/55 mb-3">{sitio.footer.community}</p>
+            <ul class="space-y-2 text-sm text-white/85">
+              <li><a href={sitio.links.training} target="_blank" rel="noopener noreferrer" class="hover:text-marker">{sitio.links.trainingName}</a></li>
+              <li><a href={sitio.links.typing} target="_blank" rel="noopener noreferrer" class="hover:text-marker">{sitio.links.typingName}</a></li>
+              <li><a href={sitio.links.domain} class="hover:text-marker">{sitio.links.domain.replace('https://', '')}</a></li>
+              <li class="text-white/60">{sitio.footer.location}</li>
+            </ul>
+          </div>
+          <div id="contacto" class="md:col-span-3 md:border-l md:border-white/20 md:pl-8">
+            <p class="text-xs uppercase tracking-widest text-white/55 mb-3">{sitio.footer.contact}</p>
+            <ul class="space-y-2 text-sm text-white/85">
+              <li>
+                <span class="block text-white/55">{sitio.footer.email}</span>
+                <button type="button" data-email={emailCode} class="underline decoration-white/40 underline-offset-4 hover:text-marker hover:decoration-marker cursor-pointer">
+                  {sitio.footer.showEmail}
+                </button>
+                <noscript><span class="text-white/60">{sitio.footer.noScript}</span></noscript>
+              </li>
+              <li>
+                <span class="block text-white/55">{sitio.footer.instagram}</span>
+                <a href={sitio.links.instagram} target="_blank" rel="noopener noreferrer" class="hover:text-marker">{instagramHandle}</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-8 pt-6 border-t border-white/20 text-sm text-white/55">
+          <p>{sitio.title}</p>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      // Correo: se arma recién al apretar el botón (ver EMAIL_KEY arriba)
+      document.querySelectorAll('[data-email]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const address = [...atob(b.dataset.email)].map((c) => String.fromCharCode(c.charCodeAt(0) ^ 23)).join('');
+          const a = document.createElement('a');
+          a.href = 'mailto:' + address;
+          a.textContent = address;
+          a.className = 'hover:text-marker break-all';
+          b.replaceWith(a);
+          a.focus();
+        }),
+      );
+
+      // Menú móvil
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      btn?.addEventListener('click', () => {
+        const open = menu.classList.toggle('hidden') === false;
+        btn.setAttribute('aria-expanded', String(open));
+      });
+      menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.classList.add('hidden')));
+
+      // Aparición al hacer scroll (.reveal), igual que lunares
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+        }),
+        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+      );
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // Polaroids con varias fotos: hojear con las flechas
+      document.querySelectorAll('[data-carousel]').forEach((c) => {
+        const slides = c.querySelectorAll('[data-slide]');
+        if (slides.length < 2) return;
+        const counter = c.querySelector('[data-counter]');
+        let current = 0;
+        const show = (n) => {
+          slides[current].classList.replace('opacity-100', 'opacity-0');
+          current = (n + slides.length) % slides.length;
+          slides[current].classList.replace('opacity-0', 'opacity-100');
+          counter.textContent = `${current + 1} / ${slides.length}`;
+        };
+        c.querySelector('[data-prev]').addEventListener('click', () => show(current - 1));
+        c.querySelector('[data-next]').addEventListener('click', () => show(current + 1));
+      });
+
+      // Frase rotativa del hero
+      const items = document.querySelectorAll('.hero-rotator-item');
+      if (items.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let i = 0;
+        setInterval(() => {
+          items[i].classList.remove('is-active');
+          i = (i + 1) % items.length;
+          items[i].classList.add('is-active');
+        }, 2800);
+      }
+    </script>
+  </body>
+</html>

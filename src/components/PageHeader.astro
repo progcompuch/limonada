@@ -1,0 +1,32 @@
+---
+// Encabezado de las páginas de sección (va dentro de SectionLayout, a la derecha del menú).
+// `sticker`: una rana pegada arriba a la derecha; el título se acomoda alrededor sin taparse.
+// `level`: h2 cuando hay varios encabezados en la página (los campamentos seguidos).
+import Sticker from './Sticker.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  sticker?: string;
+  level?: 'h1' | 'h2';
+}
+const { eyebrow, title, sticker, level: Heading = 'h1' } = Astro.props;
+---
+
+<section>
+  <div class="pt-10 md:pt-16 lg:pt-24 pb-12 md:pb-16 animate-fade-in-up">
+    {sticker && (
+      <Sticker name={sticker} eager rotate={7} class="hidden md:block float-right ml-4 -mt-2 md:w-24 xl:w-32" />
+    )}
+    <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-margin bg-card border-[1.5px] border-margin rounded-xs px-3 py-1 mb-6">
+      {eyebrow}
+    </div>
+    <Heading class="text-[clamp(2.25rem,5vw,3.5rem)] font-semibold tracking-tight leading-[1.08] mb-6 max-w-4xl">
+      <span class="marker">{title}</span>
+    </Heading>
+    <div class="text-lg md:text-xl text-ink-soft max-w-3xl leading-relaxed">
+      <slot />
+    </div>
+    <slot name="after" />
+  </div>
+</section>

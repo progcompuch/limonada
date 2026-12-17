@@ -1,0 +1,46 @@
+---
+// Menú de la izquierda de una sección. En pantallas grandes es un índice pegado al costado;
+// en celular, una fila de pestañas que se desliza de lado. La entrada actual se marca con
+// aria-current (estilos en global.css), así el script de Experiencias la puede cambiar al bajar.
+import type { SideGroup } from '../lib/sections';
+
+interface Props {
+  title: string;
+  groups: SideGroup[];
+}
+const { title, groups } = Astro.props;
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path === href.replace(/\/$/, '');
+---
+
+<nav aria-label={title} class="lg:sticky lg:top-28">
+  <p class="hidden lg:block text-xs font-semibold uppercase tracking-widest text-ink-faint mb-6">{title}</p>
+
+  <!-- Pantallas grandes: índice -->
+  <div class="hidden lg:block space-y-8">
+    {groups.map((g) => (
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-widest text-margin mb-3">{g.label}</p>
+        <ul class="border-l-[1.5px] border-rule-strong">
+          {g.items.map((it) => (
+            <li>
+              <a href={it.href} aria-current={isCurrent(it.href) ? 'page' : undefined} data-side-link class="side-link">
+                <span>{it.label}</span>
+              </a>
+            </li>
+          ))}
+          {g.items.length === 0 && g.empty && <li class="pl-4 py-1.5 text-[15px] text-ink-faint italic">{g.empty}</li>}
+        </ul>
+      </div>
+    ))}
+  </div>
+
+  <!-- Celular y tablet: pestañas -->
+  <div class="lg:hidden flex gap-2 overflow-x-auto scrollbar-hide -mx-1 px-1 pb-1">
+    {groups.flatMap((g) => g.items).map((it) => (
+      <a href={it.href} aria-current={isCurrent(it.href) ? 'page' : undefined} data-side-link class="side-chip">
+        {it.label}
+      </a>
+    ))}
+  </div>
+</nav>

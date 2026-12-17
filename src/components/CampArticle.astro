@@ -1,0 +1,190 @@
+---
+// Un campamento completo: encabezado, equipos, experiencias y fotos.
+// En /experiencias/<slug>/ van todos los de la misma categoría seguidos, uno tras otro.
+import PageHeader from './PageHeader.astro';
+import { inlineMd, donorIcon, type Camp } from '../lib/content';
+import { sitio, experiencias, count } from '../lib/textos';
+import { framing } from '../lib/fotos';
+
+const t = experiencias.camp;
+import { campHref } from '../lib/sections';
+import { loadProfiles } from '../lib/profiles';
+
+interface Props {
+  camp: Camp;
+  /** El campamento de la dirección: lleva el h1 y es donde parte la página */
+  current: boolean;
+}
+const { camp, current } = Astro.props;
+const Sub = current ? 'h2' : 'h3';
+const Name = current ? 'h3' : 'h4';
+
+// "## Fotos (Gracias a la Pontificia por sacar fotos)" -> la nota entre paréntesis va junto al título
+const photosNote = camp.photosTitle?.match(/\((.*)\)\s*$/)?.[1] ?? '';
+// Enlace al perfil en progcomp.joliva.cl de cada integrante que tenga uno
+const profile = await loadProfiles();
+const link = 'underline decoration-pen/40 underline-offset-4 hover:decoration-pen';
+// En una página van varios campamentos seguidos: cada uno tiene su ancla de auspiciadores, y un
+// [enlace](#auspiciadores) en el texto del campamento lleva a la suya.
+const donorsId = `${camp.slug}-auspiciadores`;
+const avatarColors = ['bg-pen', 'bg-margin', 'bg-ink'];
+const eyebrow = [camp.kind === 'Internacional' ? t.eyebrowInternational : t.eyebrowNational, camp.place]
+  .filter(Boolean)
+  .join(' · ');
+const caption = [camp.place.split(',')[0], camp.year].filter(Boolean).join(', ');
+---
+
+<article
+  id={camp.slug}
+  data-camp
+  data-current={current ? 'true' : undefined}
+  data-href={campHref(camp.slug)}
+  data-title={`${camp.title} · ${sitio.tabTitle}`}
+  class="scroll-mt-20 pb-16 md:pb-24"
+>
+    <PageHeader eyebrow={eyebrow} title={camp.title} sticker="watermelon" level={current ? 'h1' : 'h2'}>
+      {camp.intro && <p set:html={inlineMd(camp.intro).replaceAll('href="#auspiciadores"', `href="#${donorsId}"`)} />}
+    </PageHeader>
+
+    <!-- PARTICIPANTES: una ficha con la lista de quienes fueron, en columnas (y la foto debajo) -->
+    {camp.participants && (
+      <section class="pb-16 md:pb-20">
+        <div class="index-card rounded-xs p-8 md:p-10 reveal">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 mb-6 pb-4 border-b-2 border-margin/50">
+            <Sub class="text-3xl md:text-4xl font-semibold tracking-tight">{t.participants}</Sub>
+            <p class="text-sm text-ink-muted">
+              {count(camp.participants.members.length, t.onePerson, t.people)}
+            </p>
+          </div>
+          <ul class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-10 gap-y-3">
+            {camp.participants.members.map((m) => (
+              <li class="flex items-baseline justify-between gap-4 border-b border-dashed border-rule-strong pb-3">
+                <span class="text-ink-soft">{m.name}</span>
+                {profile(m) ? (
+                  <a href={profile(m)} target="_blank" rel="noopener noreferrer" class:list={['font-mono text-sm text-pen', link]}>{m.handle ?? 'perfil'}</a>
+                ) : (
+                  <span class="font-mono text-sm text-pen">{m.handle}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+        {camp.participants.photo && (
+          <figure class="polaroid tape max-w-3xl mx-auto mt-12 reveal">
+            <img src={camp.participants.photo} alt={`Participantes, ${camp.title}`} class:list={['w-full max-h-[520px]', framing(camp.participants.photo).class]} style={framing(camp.participants.photo).style} />
+            <figcaption class="py-3 text-center text-sm text-ink-muted">{caption}</figcaption>
+          </figure>
+        )}
+      </section>
+    )}
+
+    <!-- EQUIPOS: ficha + polaroid -->
+    {camp.teams.map((team, i) => (
+      <section class="pb-16 md:pb-20">
+        <div class="grid md:grid-cols-12 gap-10 md:gap-12 items-center">
+          <div class:list={['index-card rounded-xs p-8 md:p-10 reveal', team.photo ? 'md:col-span-5' : 'md:col-span-7']}>
+            <p class="text-xs font-semibold uppercase tracking-widest text-margin mb-3">{t.team}</p>
+            <Sub class="text-3xl md:text-4xl font-semibold tracking-tight mb-6 font-mono pb-4 border-b-2 border-margin/50">{team.name}</Sub>
+            <ul class="space-y-3">
+              {team.members.map((m) => (
+                <li class="flex items-baseline justify-between gap-4 border-b border-dashed border-rule-strong pb-3">
+                  <span class="text-ink-soft">{m.name}</span>
+                  {profile(m) ? (
+                    <a href={profile(m)} target="_blank" rel="noopener noreferrer" class:list={['font-mono text-sm text-pen', link]}>{m.handle ?? 'perfil'}</a>
+                  ) : (
+                    <span class="font-mono text-sm text-pen">{m.handle}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+          {team.photo && (
+            <figure class:list={['polaroid tape md:col-span-7 reveal']}>
+              <img src={team.photo} alt={`Equipo ${team.name}`} class:list={['w-full max-h-[440px]', framing(team.photo).class]} style={framing(team.photo).style} />
+              <figcaption class="py-3 text-center text-sm text-ink-muted">{caption}</figcaption>
+            </figure>
+          )}
+        </div>
+      </section>
+    ))}
+
+    <!-- EXPERIENCIA: hojas rayadas -->
+    {camp.reviews.length > 0 && (
+      <section class="py-12 md:py-16">
+        <div class="max-w-3xl mb-12 reveal">
+          <Sub class="text-3xl md:text-5xl font-semibold tracking-tight"><span class="marker">{t.reviews}</span></Sub>
+        </div>
+        <!-- items-start: cada hoja termina donde termina su texto -->
+        <div class="grid md:grid-cols-2 xl:grid-cols-3 items-start gap-8">
+          {camp.reviews.map((r, i) => (
+            <article class="ruled reveal rounded-xs border border-rule shadow-[0_10px_20px_-12px_rgba(28,37,48,0.3)] pt-[28px] pb-[28px] pl-11 pr-6">
+              <header class="flex items-center gap-3 h-[56px] mb-[28px]">
+                <span
+                  class:list={['w-10 h-10 rounded-xs flex items-center justify-center font-semibold text-white', avatarColors[i % 3]]}
+                  aria-hidden="true"
+                >
+                  {r.member.name[0]}
+                </span>
+                <div class="leading-tight">
+                  <Name class="text-base font-semibold text-ink">{r.member.name}</Name>
+                  {profile(r.member) ? (
+                    <a href={profile(r.member)} target="_blank" rel="noopener noreferrer" class:list={['block font-mono text-xs text-pen', link]}>{r.member.handle ?? 'perfil'}</a>
+                  ) : (
+                    <p class="font-mono text-xs text-pen">{r.member.handle}</p>
+                  )}
+                </div>
+              </header>
+              <dl>
+                {r.answers.map((a) => (
+                  <div class="mb-[28px] last:mb-0">
+                    {a.question && <dt class="text-[11px] font-semibold uppercase tracking-widest text-margin">{a.question}</dt>}
+                    <dd class="text-[15px] text-ink-soft">{a.answer}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- FOTOS: polaroids pegadas -->
+    {camp.photos.length > 0 && (
+      <section class="py-12 md:py-16">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-12 reveal">
+          <Sub class="text-3xl md:text-5xl font-semibold tracking-tight">{t.photos}</Sub>
+          {photosNote && <p class="text-sm text-ink-muted">{photosNote}</p>}
+        </div>
+        <div class="tilt grid grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8">
+          {camp.photos.map((src, i) => (
+            <a href={src} target="_blank" rel="noopener" class="polaroid tape reveal group block pb-3">
+              <div class="aspect-[4/3] overflow-hidden">
+                <img src={src} alt={`${camp.title}, foto ${i + 1}`} loading="lazy" class:list={['w-full h-full '+framing(src).class, 'transition-transform duration-500 group-hover:scale-[1.03]']} style={framing(src).style} />
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- AUSPICIADORES: ficha con la lista -->
+    {camp.donors.length > 0 && (
+      <section id={donorsId} class="py-12 md:py-16 scroll-mt-28">
+        <div class="index-card rounded-xs p-8 md:p-10 max-w-xl reveal">
+          <p class="text-xs font-semibold uppercase tracking-widest text-margin mb-3">{t.donorsEyebrow}</p>
+          <Sub class="text-2xl md:text-3xl font-semibold tracking-tight mb-6 pb-4 border-b-2 border-margin/50">{t.donors}</Sub>
+          <ul class="space-y-3">
+            {camp.donors.map((d) => {
+              const icon = donorIcon(d);
+              return (
+                <li class="flex items-center gap-2.5 border-b border-dashed border-rule-strong pb-3 text-ink-soft">
+                  <span set:html={inlineMd(d)} />
+                  {icon && <img src={icon} alt="" width="20" height="20" class="size-5 shrink-0 rounded-xs object-contain" />}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+    )}
+</article>

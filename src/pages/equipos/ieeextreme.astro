@@ -1,0 +1,79 @@
+---
+import SectionLayout from '../../layouts/SectionLayout.astro';
+import { equiposNav } from '../../lib/sections';
+import PageHeader from '../../components/PageHeader.astro';
+import TeamCard from '../../components/TeamCard.astro';
+import { ieee, groupByYear, inlineMd } from '../../lib/content';
+import { sitio, equipos, fill, count } from '../../lib/textos';
+import { framing } from '../../lib/fotos';
+
+const t = equipos.ieee;
+
+const years = groupByYear(ieee.teams);
+const prizesByYear = new Map(groupByYear(ieee.prizes));
+---
+
+<SectionLayout
+  title={t.tabTitle}
+  description={t.description}
+  section={sitio.menu.equipos}
+  groups={equiposNav}
+>
+  <PageHeader eyebrow={t.eyebrow} title={t.title} sticker="damn-code">
+    <p set:html={inlineMd(t.text)} />
+  </PageHeader>
+
+  <div class="pb-24 md:pb-32 space-y-20">
+    {years.map(([year, teams]) => {
+      // Si todos los equipos del año comparten foto, se muestra una sola vez arriba.
+      const photos = new Set(teams.map((t) => t.photos[0] ?? null));
+      const shared = photos.size === 1 ? [...photos][0] : null;
+      const prizes = prizesByYear.get(year) ?? [];
+      return (
+        <section>
+          <div class="flex items-baseline justify-between gap-4 mb-10 pb-3 border-b-[1.5px] border-pen/40 reveal">
+            <h2 class="text-3xl md:text-5xl font-semibold tracking-tight text-pen">{year}</h2>
+            <p class="text-sm text-ink-muted">{count(teams.length, t.oneTeam, t.teams)}</p>
+          </div>
+
+          {shared && (
+            <figure class="polaroid tape reveal mb-14 max-w-4xl mx-auto">
+              <img src={shared} alt={fill(t.venuePhoto, { año: year })} loading="lazy" class:list={['w-full max-h-[440px]', framing(shared).class]} style={framing(shared).style} />
+              <figcaption class="py-3 text-center text-sm text-ink-muted">{fill(t.venuePhoto, { año: year })}</figcaption>
+            </figure>
+          )}
+
+          <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-8">
+            {teams.map((team) => <TeamCard team={team} placeWide={equipos.card.placeIeee} showPhoto={!shared} />)}
+          </div>
+
+          {prizes.length > 0 && (
+            <div class="mt-20">
+              <h3 class="text-2xl md:text-3xl font-semibold tracking-tight mb-10 reveal"><span class="marker">{t.prizes}</span></h3>
+              <div class="grid sm:grid-cols-3 gap-8">
+                {prizes.map((p) => (
+                  <figure class="polaroid tape reveal">
+                    {p.photo && (
+                      <div class="aspect-square overflow-hidden bg-paper-shade">
+                        <img src={p.photo} alt={`Premio ${p.name}`} loading="lazy" class:list={['w-full h-full', framing(p.photo).class]} style={framing(p.photo).style} />
+                      </div>
+                    )}
+                    <figcaption class="px-2 py-4">
+                      <p class="text-[11px] font-semibold uppercase tracking-widest text-margin mb-1">{t.prize}</p>
+                      <p class="text-lg font-semibold text-ink mb-1">{p.name}</p>
+                      {p.winners.map((w) => (
+                        <p class="text-sm text-ink-soft">
+                          {w.name} {w.handle && <span class="font-mono text-xs text-pen">{w.handle}</span>}
+                        </p>
+                      ))}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      );
+    })}
+  </div>
+</SectionLayout>

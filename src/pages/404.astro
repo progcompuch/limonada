@@ -1,0 +1,46 @@
+---
+// La página de "no existe" (dist/404.html). GitHub Pages la muestra sola para cualquier dirección
+// que no exista; los textos están en content/textos/sitio.md > Página no encontrada.
+import Base from '../layouts/Base.astro';
+import Sticker from '../components/Sticker.astro';
+import { inlineMd } from '../lib/content';
+import { sitio } from '../lib/textos';
+import { equiposHome, experienciasHome } from '../lib/sections';
+import { url } from '../lib/paths';
+
+const t = sitio.notFound;
+---
+
+<Base title={t.title} description={t.text} noindex>
+  <section class="pt-20 overflow-x-clip">
+    <div class="sheet pt-3 md:pt-24 pb-14 md:pb-28 md:min-h-[calc(100vh-5rem)] flex items-center">
+      <div class="animate-fade-in-up w-full flex flex-col-reverse md:flex-row md:items-center gap-11 md:gap-16">
+        <div class="flex-1 flex flex-col items-start">
+          <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-margin bg-card border-[1.5px] border-margin rounded-xs px-3 py-1 mb-6">
+            {t.eyebrow}
+          </div>
+          <h1 class="text-[clamp(2.5rem,6vw,4.25rem)] font-semibold tracking-tight leading-[1.08] mb-6">
+            <span class="marker">{t.title}</span>
+          </h1>
+          <div class="text-lg md:text-xl text-ink-soft max-w-2xl leading-relaxed mb-10" set:html={inlineMd(t.text)} />
+          <div class="flex flex-col sm:flex-row flex-wrap gap-5">
+            <a href={url('/')} class="px-8 py-4 rounded-xs btn-primary text-base text-center">{t.homeButton}</a>
+            <a href={equiposHome} class="px-8 py-4 rounded-xs btn-secondary text-base text-center">{sitio.menu.equipos}</a>
+            <a href={experienciasHome} class="px-8 py-4 rounded-xs btn-secondary text-base text-center">{sitio.menu.experiencias}</a>
+          </div>
+        </div>
+        {/* En celular se recorta el aire transparente de arriba y abajo del sticker (la rana ocupa el 60%
+            del alto del archivo) para que quede apretada contra el texto. En escritorio se agranda con
+            transform, que no cambia el espacio que ocupa: lo demás no se mueve. A 1.44 se sale un poco
+            de su caja por los lados; overflow-x-clip en la sección evita el scroll horizontal en
+            ventanas angostas. */}
+        <Sticker
+          name="sad"
+          eager
+          rotate={-6}
+          class="w-[min(92vw,30rem)] aspect-[408/252] object-cover md:w-[clamp(14rem,24vw,20rem)] md:aspect-auto md:[transform:scale(1.44)] self-center"
+        />
+      </div>
+    </div>
+  </section>
+</Base>

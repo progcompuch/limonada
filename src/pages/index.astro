@@ -1,0 +1,173 @@
+---
+import Base from '../layouts/Base.astro';
+import TeamCard from '../components/TeamCard.astro';
+import Sticker from '../components/Sticker.astro';
+import { inlineMd } from '../lib/content';
+import { sitio, portada, equipos, fill } from '../lib/textos';
+import { equiposHome } from '../lib/sections';
+import { icpcTeams, stats, milestones } from '../lib/teams';
+import { url } from '../lib/paths';
+
+const latest = icpcTeams.filter((t) => t.year === stats.lastYear);
+
+// Las fichas vienen de portada.md > Fichas; los stickers van en este orden.
+const stickers = ['damn-code', 'medalla', 'watermelon'];
+const explore = portada.cards.items.map((card, i) => {
+  const external = /^https?:\/\//.test(card.href);
+  return { ...card, href: external ? card.href : url(card.href), external, sticker: stickers[i % stickers.length] };
+});
+---
+
+<Base>
+  <!-- HERO: directo sobre la hoja -->
+  <section class="pt-20">
+    <div class="sheet pt-20 md:pt-[clamp(3rem,calc(18vh_-_4rem),10rem)] pb-8 md:pb-10 min-h-[calc(100vh-5rem)] flex flex-col">
+      <div class="animate-fade-in-up relative flex flex-col items-start w-full">
+        <Sticker
+          name="progcompuch"
+          eager
+          rotate={8}
+          class="hidden lg:block absolute right-0 -bottom-4 w-[clamp(10rem,17vw,15rem)]"
+        />
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-margin bg-card border-[1.5px] border-margin rounded-xs px-3 py-1 mb-6">
+          {fill(portada.hero.eyebrow, { año: stats.firstYear })}
+        </div>
+        <h1 class="w-full text-[clamp(3rem,6.5vw,4.5rem)] font-semibold tracking-tight leading-[1.08] mb-8">
+          <span class="block">{portada.hero.title}</span>
+          <span class="hero-rotator text-pen">
+            {portada.hero.phrases.map((phrase, i) => (
+              <span class:list={['hero-rotator-item', i === 0 && 'is-active']}><span class="marker">{phrase}</span></span>
+            ))}
+          </span>
+        </h1>
+        <p class="text-lg md:text-2xl text-ink-soft max-w-2xl mb-10">{sitio.lead}.</p>
+        <div class="flex flex-col sm:flex-row flex-wrap gap-5">
+          <a href="#quienes-somos" class="px-8 py-4 rounded-xs btn-secondary text-base text-center">{portada.hero.whoButton}</a>
+          <a href={sitio.links.telegram} target="_blank" rel="noopener noreferrer" class="px-8 py-4 rounded-xs btn-primary text-base text-center">{portada.hero.telegramButton}</a>
+        </div>
+      </div>
+
+      <!-- Las cifras, las fichas y, debajo, el propósito del sitio -->
+      <div class="mt-auto pt-12">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 reveal">
+          <div>
+            <p class="text-3xl md:text-4xl font-semibold text-ink leading-none">{stats.icpcTeams}</p>
+            <p class="text-[13px] uppercase tracking-wide text-ink-muted mt-3">{portada.stats.teams}</p>
+          </div>
+          <div class="sm:border-l-[1.5px] sm:border-dashed sm:border-rule-strong sm:pl-6">
+            <p class="text-3xl md:text-4xl font-semibold text-margin leading-none"><span class="pen-circle">{stats.firstPlaces}</span></p>
+            <p class="text-[13px] uppercase tracking-wide text-ink-muted mt-3">{portada.stats.firstPlaces}</p>
+          </div>
+          <div class="sm:border-l-[1.5px] sm:border-dashed sm:border-rule-strong sm:pl-6">
+            <p class="text-3xl md:text-4xl font-semibold text-ink leading-none">{stats.worldFinals}</p>
+            <p class="text-[13px] uppercase tracking-wide text-ink-muted mt-3">{portada.stats.worldFinals}</p>
+          </div>
+        </div>
+        <!-- FICHAS: entre las cifras y Acerca -->
+        <div class="mt-20 md:mt-24 grid md:grid-cols-3 gap-8 lg:gap-10">
+          {explore.map((item) => (
+            <a
+              href={item.href}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer' : undefined}
+              class="index-card reveal relative rounded-xs p-8 md:p-9 min-h-[220px] flex flex-col"
+            >
+              <!-- el sticker pegado en la esquina, sin empujar el texto -->
+              <Sticker name={item.sticker} rotate={8} class="absolute -top-11 -right-6 md:-right-8 w-20 md:w-22" />
+              <h3 class="text-lg md:text-xl font-semibold mb-3 text-ink">{item.title}</h3>
+              <p class="text-base text-ink-soft leading-relaxed">{item.text}</p>
+              <span class="mt-auto pt-6 text-sm font-medium text-pen">{portada.cards.more}</span>
+            </a>
+          ))}
+        </div>
+        <!-- ACERCA: debajo de las cifras -->
+        <div id="acerca" class="scroll-mt-28 mt-10 pt-10 border-t-[1.5px] border-pen/25 grid md:grid-cols-12 gap-6 md:gap-8 reveal">
+          <h2 class="md:col-span-4 text-3xl md:text-5xl font-semibold tracking-tight flex items-end gap-3 md:flex-col md:items-start">
+            {portada.about.title}
+            <Sticker name="actually" rotate={-6} class="w-16 md:w-28" />
+          </h2>
+          <div class="md:col-span-8">
+            <p class="text-base md:text-lg text-ink-soft leading-relaxed" set:html={inlineMd(portada.about.text)} />
+            <div class="mt-8 flex flex-wrap gap-5">
+              <a href={sitio.links.instagram} target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xs btn-primary text-sm">{portada.about.instagramButton}</a>
+              <a href={sitio.links.training} target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xs btn-secondary text-sm">{sitio.links.trainingName}</a>
+              <a href={sitio.links.typing} target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xs btn-secondary text-sm">{sitio.links.typingName}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATEMENT: un post-it pegado en la hoja -->
+  <section class="sheet py-16 md:py-24">
+    <div class="sticky-note tape relative max-w-3xl mx-auto px-8 py-12 md:px-16 md:py-16 text-center reveal">
+      <h2 class="text-[clamp(2rem,4.5vw,3.25rem)] font-semibold tracking-tight leading-tight mb-5 text-ink">
+        {portada.postit.title}
+      </h2>
+      <p class="text-base md:text-lg text-ink-soft max-w-2xl mx-auto" set:html={inlineMd(portada.postit.text)} />
+      <Sticker name="pesas" rotate={12} class="absolute -right-3 -bottom-12 w-20 md:-right-10 md:-bottom-14 md:w-32" />
+    </div>
+  </section>
+
+  <!-- TEMPORADA MÁS RECIENTE -->
+  <section class="sheet py-16 md:py-24">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12 reveal">
+      <div class="max-w-2xl">
+        <p class="text-xs font-semibold uppercase tracking-widest text-margin mb-3">{fill(portada.season.eyebrow, { año: stats.lastYear })}</p>
+        <h2 class="text-3xl md:text-5xl font-semibold tracking-tight flex items-end gap-3">
+          {portada.season.title}
+          <Sticker name="happy" rotate={10} class="w-14 md:w-20 shrink-0 -mb-1" />
+        </h2>
+      </div>
+      <a href={equiposHome} class="self-start md:self-auto px-5 py-3 rounded-xs btn-secondary text-sm">{portada.season.button}</a>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      {latest.map((team) => <TeamCard team={team} placeWide={equipos.card.placeIcpc} />)}
+    </div>
+  </section>
+
+  <!-- HITOS: filas de cuaderno -->
+  <section class="sheet py-16 md:py-24">
+    <div class="max-w-3xl mb-10 reveal">
+      <h2 class="text-3xl md:text-5xl font-semibold tracking-tight mb-4 flex items-center gap-4">
+        <span class="marker">{portada.finals.title}</span>
+        <Sticker name="absolute-cinema" rotate={-8} class="w-16 md:w-24 shrink-0" />
+      </h2>
+      <p class="text-base md:text-lg text-ink-soft" set:html={inlineMd(portada.finals.text)} />
+    </div>
+    <div class="border-t-[1.5px] border-pen/40">
+      {milestones.map((m) => (
+        <div class="grid md:grid-cols-12 gap-2 md:gap-8 py-7 md:py-8 border-b-[1.5px] border-pen/25 reveal">
+          <span class:list={['md:col-span-2 text-3xl md:text-4xl font-semibold', m.worldFinals ? 'text-margin' : 'text-pen']}>{m.team.year}</span>
+          <h3 class="md:col-span-4 text-xl md:text-2xl font-semibold tracking-tight text-ink">{m.team.name}</h3>
+          <p class="md:col-span-6 text-base md:text-lg text-ink-soft leading-relaxed">
+            {m.worldFinals ? <span class="marker">{m.text}</span> : m.text}
+          </p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- QUIÉNES SOMOS (destino del botón del hero), después de una línea de "cortar aquí" -->
+  <div class="sheet">
+    <div class="relative flex items-center gap-3 text-ink-faint" aria-hidden="true">
+      <span class="text-lg">✂</span>
+      <span class="flex-1 border-t-2 border-dashed border-rule-strong"></span>
+      <!-- la rana asomándose sobre la línea de corte -->
+      <Sticker name="asomau" class="absolute right-[12%] bottom-1/2 translate-y-[28%] w-24 md:w-32" />
+    </div>
+  </div>
+  <section id="quienes-somos" class="scroll-mt-24">
+    <div class="sheet py-16 md:py-24 grid md:grid-cols-12 gap-8">
+      <h2 class="md:col-span-4 text-3xl md:text-5xl font-semibold tracking-tight reveal"><span class="marker">{portada.who.title}</span></h2>
+      <div class="md:col-span-8 reveal">
+        <p class="text-lg md:text-xl text-ink-soft leading-relaxed" set:html={inlineMd(portada.who.text)} />
+        <div class="mt-10 flex items-center gap-4">
+          <a href={sitio.links.telegram} target="_blank" rel="noopener noreferrer" class="inline-block px-5 py-3 rounded-xs btn-primary text-sm">{portada.who.button}</a>
+          <Sticker name="pwease" rotate={-8} class="w-16 md:w-20" />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

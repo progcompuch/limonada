@@ -1,0 +1,27 @@
+---
+// Página de una sección con menú a la izquierda (Equipos, Experiencias).
+import Base from './Base.astro';
+import SideNav from '../components/SideNav.astro';
+import type { SideGroup } from '../lib/sections';
+
+interface Props {
+  title: string;
+  description?: string;
+  section: string;
+  groups: SideGroup[];
+}
+const { title, description, section, groups } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <div class="pt-20">
+    <div class="sheet lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[12rem_minmax(0,1fr)] xl:gap-16">
+      <aside class="pt-8 lg:pt-24">
+        <SideNav title={section} groups={groups} />
+      </aside>
+      <div class="min-w-0">
+        <slot />
+      </div>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,67 @@
+---
+import SectionLayout from '../../layouts/SectionLayout.astro';
+import { equiposNav } from '../../lib/sections';
+import PageHeader from '../../components/PageHeader.astro';
+import TeamCard from '../../components/TeamCard.astro';
+import { groupByYear, inlineMd } from '../../lib/content';
+import { sitio, equipos, fill, count } from '../../lib/textos';
+import { icpcTeams, stats, API_URL } from '../../lib/teams';
+
+const years = groupByYear(icpcTeams);
+
+const apiHost = new URL(API_URL).hostname;
+const t = equipos.icpc;
+const span = { desde: stats.firstYear, hasta: stats.lastYear };
+---
+
+<SectionLayout
+  title={t.tabTitle}
+  description={fill(t.description, span)}
+  section={sitio.menu.equipos}
+  groups={equiposNav}
+>
+  <PageHeader eyebrow={fill(t.eyebrow, span)} title={t.title} sticker="medalla">
+    <p set:html={inlineMd(t.text)} />
+    <div slot="after" class="mt-10 grid grid-cols-3 gap-6 max-w-2xl">
+      <div>
+        <p class="text-3xl font-semibold leading-none">{stats.icpcTeams}</p>
+        <p class="text-[13px] uppercase tracking-wide text-ink-muted mt-2">{t.statTeams}</p>
+      </div>
+      <div class="border-l-[1.5px] border-dashed border-rule-strong pl-6">
+        <p class="text-3xl font-semibold leading-none text-margin"><span class="pen-circle">{stats.firstPlaces}</span></p>
+        <p class="text-[13px] uppercase tracking-wide text-ink-muted mt-2">{t.statFirstPlaces}</p>
+      </div>
+      <div class="border-l-[1.5px] border-dashed border-rule-strong pl-6">
+        <p class="text-3xl font-semibold leading-none">{stats.worldFinals}</p>
+        <p class="text-[13px] uppercase tracking-wide text-ink-muted mt-2">{t.statWorldFinals}</p>
+      </div>
+    </div>
+  </PageHeader>
+
+  <p class="pb-8 text-sm text-ink-muted" set:html={inlineMd(fill(t.source, { fuente: `[${apiHost}](${API_URL})` }))} />
+
+  <!-- Saltar a un año: pestañas separadoras del cuaderno -->
+  <nav aria-label="Temporadas" class="sticky top-[69px] z-40 bg-paper border-y-[1.5px] border-ink">
+    <div class="py-3 flex gap-2 overflow-x-auto scrollbar-hide">
+      {years.map(([year]) => (
+        <a href={`#y${year}`} class="shrink-0 px-3 py-1 rounded-xs border-[1.5px] border-rule-strong bg-card text-sm text-ink-soft hover:border-ink hover:bg-marker hover:text-ink transition-colors">
+          {year}
+        </a>
+      ))}
+    </div>
+  </nav>
+
+  <div class="py-16 md:py-20 pb-24 md:pb-32 space-y-20 md:space-y-24">
+    {years.map(([year, teams]) => (
+      <section id={`y${year}`} class="scroll-mt-36">
+        <div class="flex items-baseline justify-between gap-4 mb-10 pb-3 border-b-[1.5px] border-pen/40 reveal">
+          <h2 class="text-3xl md:text-5xl font-semibold tracking-tight text-pen">{year}</h2>
+          <p class="text-sm text-ink-muted">{count(teams.length, t.oneTeam, t.teams)}</p>
+        </div>
+        <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-8">
+          {teams.map((team) => <TeamCard team={team} placeWide={equipos.card.placeIcpc} />)}
+        </div>
+      </section>
+    ))}
+  </div>
+</SectionLayout>

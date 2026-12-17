@@ -1,0 +1,121 @@
+---
+import Sticker from './Sticker.astro';
+import type { Achievement, Team } from '../lib/content';
+import { ratingInk } from '../lib/rating';
+import { equipos, fill } from '../lib/textos';
+import { framing } from '../lib/fotos';
+
+interface Props {
+  team: Team;
+  /** El puesto en la competencia completa, con {n}: "{n}° Latinoamérica", "{n}° mundial" */
+  placeWide: string;
+  showPhoto?: boolean;
+}
+
+const { team, placeWide, showPhoto = true } = Astro.props;
+const photos = team.photos;
+
+// Viñetas: rojo para World Finals, azul para Latin America Championship.
+const tickFor = (kind: Achievement['kind']) =>
+  kind === 'wf' ? 'border-margin bg-margin' : kind === 'lac' ? 'border-pen bg-pen' : 'border-ink-faint';
+---
+
+<!-- Ficha de equipo: tarjeta de cartulina con la foto pegada tipo polaroid.
+     Con varias fotos, la polaroid se ve como un montón y se hojea con las flechas. -->
+<article class="index-card lift reveal rounded-xs flex flex-col">
+  {showPhoto && (
+    <div class="px-4 pt-5">
+      <div class="relative">
+        {photos.length > 1 && (
+          <div class="absolute inset-0 rotate-[3deg] bg-card border border-rule shadow-sm" aria-hidden="true"></div>
+        )}
+        <div class="polaroid tape" data-carousel>
+          <div class="relative aspect-[4/3] overflow-hidden bg-paper-shade">
+            {photos.length > 0 ? (
+              photos.map((src, i) => (
+                <img
+                  src={src}
+                  alt={photos.length > 1 ? `Equipo ${team.name}, foto ${i + 1} de ${photos.length}` : `Equipo ${team.name}`}
+                  loading="lazy"
+                  decoding="async"
+                  data-slide
+                  class:list={[
+                    'absolute inset-0 w-full h-full transition-opacity duration-300',
+                    framing(src).class,
+                    i === 0 ? 'opacity-100' : 'opacity-0',
+                  ]}
+                  style={framing(src).style}
+                />
+              ))
+            ) : (
+              <div class="photo-placeholder w-full h-full flex flex-col items-center justify-center gap-2">
+                <Sticker name="sad" rotate={-6} class="w-20" />
+                <span class="text-xs uppercase tracking-widest text-ink-faint bg-card border border-rule px-2 py-1">{equipos.card.noPhoto}</span>
+              </div>
+            )}
+          </div>
+          <div class="h-8 flex items-center justify-between px-1 text-xs text-ink-muted">
+            {photos.length > 1 && (
+              <>
+                <button type="button" data-prev class="px-2 py-0.5 hover:text-ink hover:bg-marker" aria-label="Foto anterior">←</button>
+                <span data-counter class="font-mono">1 / {photos.length}</span>
+                <button type="button" data-next class="px-2 py-0.5 hover:text-ink hover:bg-marker" aria-label="Foto siguiente">→</button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+  <div class="p-6 flex flex-col gap-4 flex-1">
+    <h3 class="text-xl font-semibold tracking-tight text-ink break-words pb-3 border-b-2 border-margin/50">{team.name}</h3>
+    {(team.placeChile !== null || team.placeWide !== null) && (
+      <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+        {team.placeChile !== null && (
+          <span
+            class:list={[
+              'inline-flex items-center rounded-xs border-[1.5px] px-2 py-0.5',
+              team.placeChile === 1 ? 'border-ink bg-marker text-ink' : 'border-rule-strong text-ink-soft',
+            ]}
+          >
+            {fill(equipos.card.placeChile, { n: team.placeChile })}
+          </span>
+        )}
+        {team.placeWide !== null && (
+          <span class="inline-flex items-center rounded-xs border-[1.5px] border-dashed border-rule-strong px-2 py-0.5 text-ink-muted">
+            {fill(placeWide, { n: team.placeWide })}
+          </span>
+        )}
+      </div>
+    )}
+    <ul class="space-y-1.5 text-sm">
+      {team.members.map((m) => {
+        const ink = ratingInk(m.rating);
+        return (
+          <li class="flex flex-wrap items-baseline gap-x-2">
+            <span class="text-ink-soft">{m.name}</span>
+            {m.handle && (
+              <span
+                class:list={['font-mono text-xs', ink ? 'font-semibold' : 'text-pen']}
+                style={ink ? `color: ${ink.color}` : undefined}
+                title={ink?.label}
+              >
+                {m.handle}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+    {team.achievements.length > 0 && (
+      <ul class="mt-auto pt-4 border-t border-dashed border-rule-strong space-y-2 text-sm text-ink">
+        {team.achievements.map((a) => (
+          <li class="flex gap-2.5">
+            <span class:list={['mt-[0.4rem] w-2 h-2 shrink-0 border-[1.5px]', tickFor(a.kind)]} aria-hidden="true"></span>
+            <span>{a.text}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</article>

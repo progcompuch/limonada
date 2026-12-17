@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+  <!-- Patrón original de garabatos matemáticos para el fondo nocturno.
+       Versión lápiz para el fondo de papel: grafito con transparencia. Todo queda a 10px o más
+       del borde, así el mosaico se repite sin cortes. -->
+  <g fill="none" stroke="rgba(43,52,64,0.13)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Grafo con 5 nodos -->
+    <g transform="translate(190 22) rotate(-6)">
+      <path d="M10 14 L46 6 L74 34 L40 58 L8 46 Z M10 14 L40 58 M46 6 L40 58"/>
+      <circle cx="10" cy="14" r="6" fill="#fdfcf8"/><circle cx="46" cy="6" r="6" fill="#fdfcf8"/>
+      <circle cx="74" cy="34" r="6" fill="#fdfcf8"/><circle cx="40" cy="58" r="6" fill="#fdfcf8"/>
+      <circle cx="8" cy="46" r="6" fill="#fdfcf8"/>
+    </g>
+    <!-- Árbol binario -->
+    <g transform="translate(22 112)">
+      <path d="M60 8 L30 40 M60 8 L90 40 M30 40 L14 72 M30 40 L46 72 M90 40 L76 72 M90 40 L106 72"/>
+      <circle cx="60" cy="8" r="7" fill="#fdfcf8"/><circle cx="30" cy="40" r="7" fill="#fdfcf8"/>
+      <circle cx="90" cy="40" r="7" fill="#fdfcf8"/><circle cx="14" cy="72" r="6" fill="#fdfcf8"/>
+      <circle cx="46" cy="72" r="6" fill="#fdfcf8"/><circle cx="76" cy="72" r="6" fill="#fdfcf8"/>
+      <circle cx="106" cy="72" r="6" fill="#fdfcf8"/>
+    </g>
+    <!-- Ejes con una onda -->
+    <g transform="translate(322 112)">
+      <path d="M6 44 H138 M132 40 L138 44 L132 48 M14 84 V6 M10 12 L14 6 L18 12"/>
+      <path d="M14 44 C26 14, 40 14, 52 44 S78 74, 90 44 S116 14, 128 44"/>
+    </g>
+    <!-- Triángulo con ángulo -->
+    <g transform="translate(150 222) rotate(4)">
+      <path d="M6 70 L74 70 L30 6 Z"/>
+      <path d="M22 70 A16 16 0 0 0 15 57"/>
+    </g>
+    <!-- Arreglo -->
+    <g transform="translate(20 326)">
+      <path d="M0 0 H140 V30 H0 Z M28 0 V30 M56 0 V30 M84 0 V30 M112 0 V30"/>
+    </g>
+    <!-- Círculo con radio -->
+    <g transform="translate(330 318)">
+      <circle cx="34" cy="34" r="30"/><path d="M34 34 L58 16"/><circle cx="34" cy="34" r="2" fill="rgba(43,52,64,0.13)"/>
+    </g>
+    <!-- Histograma -->
+    <g transform="translate(160 398) rotate(-4)">
+      <path d="M0 62 H84 M6 62 V40 H20 V62 M24 62 V18 H38 V62 M42 62 V30 H56 V62 M60 62 V6 H74 V62"/>
+    </g>
+    <!-- Matriz -->
+    <g transform="translate(420 168) rotate(8)">
+      <path d="M8 0 H2 V44 H8 M38 0 H44 V44 H38"/>
+    </g>
+    <!-- Detalles sueltos -->
+    <path d="M140 30 l6 6 m0 -6 l-6 6"/>
+    <path d="M300 200 h8 m-4 -4 v8"/>
+    <path d="M120 300 h8 m-4 -4 v8"/>
+    <path d="M450 290 l6 6 m0 -6 l-6 6"/>
+    <path d="M250 340 h8 m-4 -4 v8"/>
+    <circle cx="150" cy="96" r="2.5"/>
+    <circle cx="300" cy="24" r="2.5"/>
+    <circle cx="460" cy="400" r="2.5"/>
+    <circle cx="120" cy="460" r="2.5"/>
+  </g>
+  <g fill="rgba(43,52,64,0.13)" font-family="Georgia, 'Times New Roman', serif" font-style="italic">
+    <text x="20" y="56" font-size="22" transform="rotate(-8 20 56)">∫ f(x) dx</text>
+    <text x="320" y="64" font-size="36" transform="rotate(10 320 64)">π</text>
+    <text x="392" y="70" font-size="24">√2</text>
+    <text x="170" y="168" font-size="20" transform="rotate(-5 170 168)">O(n log n)</text>
+    <text x="22" y="268" font-size="22" transform="rotate(6 22 268)">dp[i][j]</text>
+    <text x="258" y="282" font-size="20" transform="rotate(-6 258 282)">x² + y² = r²</text>
+    <text x="418" y="256" font-size="32" font-style="normal">∞</text>
+    <text x="200" y="360" font-size="20" transform="rotate(8 200 360)">gcd(a, b)</text>
+    <text x="418" y="364" font-size="26">n!</text>
+    <text x="22" y="446" font-size="40" font-style="normal">∑</text>
+    <text x="66" y="452" font-size="18" transform="rotate(-10 66 452)">10<tspan dy="-8" font-size="12">9</tspan><tspan dy="8">+7</tspan></text>
+    <text x="268" y="448" font-size="22" transform="rotate(5 268 448)">⌊n/2⌋</text>
+    <text x="360" y="446" font-size="30">λ</text>
+    <text x="414" y="456" font-size="24" font-style="normal">Δ</text>
+    <text x="432" y="128" font-size="13" transform="rotate(8 432 128)">a ≡ b</text>
+    <text x="429" y="196" font-size="12" font-style="normal" transform="rotate(8 429 196)">1 0</text>
+    <text x="429" y="212" font-size="12" font-style="normal" transform="rotate(8 429 212)">0 1</text>
+    <text x="34" y="347" font-size="15" font-style="normal" text-anchor="middle">3</text>
+    <text x="62" y="347" font-size="15" font-style="normal" text-anchor="middle">1</text>
+    <text x="90" y="347" font-size="15" font-style="normal" text-anchor="middle">4</text>
+    <text x="118" y="347" font-size="15" font-style="normal" text-anchor="middle">1</text>
+    <text x="146" y="347" font-size="15" font-style="normal" text-anchor="middle">5</text>
+    <text x="240" y="122" font-size="22">θ</text>
+    <text x="96" y="400" font-size="18" transform="rotate(-8 96 400)">∀ε ∃δ</text>
+  </g>
+</svg>

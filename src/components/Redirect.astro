@@ -1,0 +1,21 @@
+---
+// Página que solo redirige (el sitio es estático: no hay redirecciones del servidor).
+interface Props {
+  to: string;
+}
+const { to } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={to} />
+    <title>Redirigiendo…</title>
+  </head>
+  <body>
+    <p><a href={to}>Continuar</a></p>
+  </body>
+</html>

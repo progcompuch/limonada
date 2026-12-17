@@ -1,0 +1,51 @@
+# Publica el sitio en GitHub Pages (https://uchile.progcomp.cl).
+#
+# Corre al hacer push a main, a mano (pestaña Actions > "Publicar sitio" > Run workflow) y una vez
+# al día, para que los equipos nuevos en progcomp.joliva.cl aparezcan sin tener que hacer push:
+# los equipos ICPC se leen de la API al compilar.
+name: Publicar sitio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 9 * * *' # 06:00 en Chile (09:00 UTC)
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Una publicación a la vez; si llega otra, la que está en curso termina igual.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # El sitio vive en la raíz del dominio (sin BASE_PATH).
+      - run: npm run build
+        env:
+          SITE_URL: https://uchile.progcomp.cl
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

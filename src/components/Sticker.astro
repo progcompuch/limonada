@@ -1,0 +1,31 @@
+---
+// Un sticker de la rana (carpeta public/stickers/, hechos desde el repo frogcomps).
+// Son decorativos: sin texto alternativo, salvo que se pase `alt`.
+// El tamaño va en `size` (cualquier largo CSS) o con clases w-* de Tailwind, que ganan.
+import { url } from '../lib/paths';
+
+interface Props {
+  name: string;
+  size?: string;
+  rotate?: number;
+  eager?: boolean;
+  alt?: string;
+  class?: string;
+}
+
+const { name, size, rotate = 0, eager = false, alt = '', class: className } = Astro.props;
+const style = [size && `--sticker-size:${size}`, `--sticker-rotate:${rotate}deg`].filter(Boolean).join(';');
+---
+
+<img
+  src={url(`/stickers/${name}.webp`)}
+  alt={alt}
+  aria-hidden={alt ? undefined : 'true'}
+  width="400"
+  height="400"
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  draggable="false"
+  class:list={['sticker', className]}
+  style={style}
+/>
