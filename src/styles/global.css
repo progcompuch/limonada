@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Modo oscuro: lo activa data-theme="dark" en <html> (ver el script del <head> en Base.astro).
+   Con esto también funciona la variante dark: de Tailwind. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /* IBM Plex Sans – Latin (variable 400–700), igual que lunares */
 @font-face {
   font-family: 'IBM Plex Sans';
@@ -46,11 +50,54 @@
   --color-marker: #a6d8fa;       /* destacador celeste */
   --color-marker-green: #bdf0bd; /* destacador verde */
   --color-sticky: #fff3a3;       /* post-it */
+  --color-on-accent: #ffffff;    /* texto sobre pen, margin o ink (botones, avatares) */
+}
+
+/* Piezas del fondo que no son colores de Tailwind */
+:root {
+  --pattern: url('/math-pattern-pencil.svg');
+  --hole: #d8d2c3;               /* agujeros del espiral */
+  --hole-ring: #c4bdac;
+  --shadow: 28, 37, 48;          /* rgb de las sombras de papel */
+  --tape: rgba(255, 235, 160, 0.8);
 }
 
 html {
   scrollbar-gutter: stable;
   color-scheme: light;
+}
+
+/* Cuaderno de noche: la paleta nocturna de Telegram Desktop tal cual (fondo #0e1621,
+   fichas #17212b, azul de enlaces #6ab3f3), con el patrón en tiza. Los destacadores pasan
+   a tonos oscuros para que el texto claro se lea encima. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-paper: #0e1621;
+  --color-card: #17212b;
+  --color-paper-shade: #1d2a37;
+  --color-grid: #172433;
+  --color-rule: #263442;
+  --color-rule-strong: #3a4a5b;
+
+  --color-ink: #e8edf2;
+  --color-ink-soft: #c3cdd7;
+  --color-ink-muted: #94a2b1;
+  --color-ink-faint: #6d7c8c;
+
+  --color-pen: #6ab3f3;
+  --color-pen-dark: #182c42;
+  --color-margin: #f0707a;
+  --color-marker: #24507a;
+  --color-marker-green: #2a5a3a;
+  --color-sticky: #3d3720;
+  --color-on-accent: #0e1621;
+
+  --pattern: url('/math-pattern.svg');
+  --hole: #070b10;
+  --hole-ring: #2a3746;
+  --shadow: 0, 0, 0;
+  --tape: rgba(255, 235, 160, 0.28);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -65,7 +112,7 @@ body {
   color: var(--color-ink);
   background-color: var(--color-paper);
   background-image:
-    url('/math-pattern-pencil.svg'),
+    var(--pattern),
     linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
   background-size: 480px 480px, 24px 24px, 24px 24px;
@@ -74,14 +121,19 @@ body {
 @media (min-width: 768px) {
   body {
     background-image:
-      radial-gradient(circle at 22px 16px, #d8d2c3 0 6px, #c4bdac 6px 7.5px, transparent 8px),
+      radial-gradient(circle at 22px 16px, var(--hole) 0 6px, var(--hole-ring) 6px 7.5px, transparent 8px),
       linear-gradient(to right, transparent 3.5rem, var(--color-margin) 3.5rem, var(--color-margin) calc(3.5rem + 1.5px), transparent calc(3.5rem + 1.5px)),
-      url('/math-pattern-pencil.svg'),
+      var(--pattern),
       linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
       linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
     background-size: 44px 32px, 100% 100%, 480px 480px, 24px 24px, 24px 24px;
     background-repeat: repeat-y, no-repeat, repeat, repeat, repeat;
   }
+}
+
+/* La tapa del pie sigue siendo azul oscuro de noche: ahí el celeste del destacador va claro */
+[data-theme='dark'] .cover {
+  --color-marker: #a6d8fa;
 }
 
 ::selection {
@@ -133,10 +185,15 @@ body {
   }
   .btn-primary {
     background-color: var(--color-pen);
-    color: #fff;
+    color: var(--color-on-accent);
   }
   .btn-primary:hover {
     background-color: var(--color-pen-dark);
+  }
+  /* De noche pen-dark es la tapa del pie: el botón se aclara en vez de oscurecerse */
+  [data-theme='dark'] .btn-primary:hover {
+    color: var(--color-on-accent);
+    background-color: #8fc6f6;
   }
   .btn-secondary {
     background-color: var(--color-card);
@@ -172,7 +229,7 @@ body {
   }
   .btn-instagram:hover {
     color: #fff;
-    text-shadow: 0 1px 1px rgba(28, 37, 48, 0.35);
+    text-shadow: 0 1px 1px rgba(var(--shadow), 0.35);
   }
   .btn-instagram:hover::before {
     opacity: 1;
@@ -200,13 +257,13 @@ body {
   .index-card {
     background-color: var(--color-card);
     border: 1px solid var(--color-rule);
-    box-shadow: 0 1px 0 rgba(28, 37, 48, 0.04), 0 10px 20px -12px rgba(28, 37, 48, 0.3);
+    box-shadow: 0 1px 0 rgba(var(--shadow), 0.04), 0 10px 20px -12px rgba(var(--shadow), 0.3);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
   a.index-card:hover,
   .index-card.lift:hover {
     transform: translateY(-3px);
-    box-shadow: 0 1px 0 rgba(28, 37, 48, 0.04), 0 18px 28px -14px rgba(28, 37, 48, 0.35);
+    box-shadow: 0 1px 0 rgba(var(--shadow), 0.04), 0 18px 28px -14px rgba(var(--shadow), 0.35);
   }
 
   /* Sticker de la rana: recorte con borde blanco, pegado un poco chueco, con sombra de papel.
@@ -216,7 +273,7 @@ body {
     width: var(--sticker-size, 6rem);
     height: auto;
     rotate: var(--sticker-rotate, 0deg);
-    filter: drop-shadow(0 1px 1px rgba(28, 37, 48, 0.22)) drop-shadow(0 6px 8px rgba(28, 37, 48, 0.14));
+    filter: drop-shadow(0 1px 1px rgba(var(--shadow), 0.22)) drop-shadow(0 6px 8px rgba(var(--shadow), 0.14));
     user-select: none;
     -webkit-user-drag: none;
     transition: rotate 0.25s ease, scale 0.25s ease;
@@ -240,7 +297,7 @@ body {
     background: var(--color-card);
     padding: 0.6rem 0.6rem 0;
     border: 1px solid var(--color-rule);
-    box-shadow: 0 10px 22px -12px rgba(28, 37, 48, 0.35);
+    box-shadow: 0 10px 22px -12px rgba(var(--shadow), 0.35);
   }
   .tape::before {
     content: '';
@@ -251,7 +308,7 @@ body {
     height: 1.5rem;
     translate: -50% 0;
     rotate: -3deg;
-    background: rgba(255, 235, 160, 0.8);
+    background: var(--tape);
     border-left: 1px dashed rgba(180, 150, 60, 0.35);
     border-right: 1px dashed rgba(180, 150, 60, 0.35);
     z-index: 1;
@@ -276,7 +333,7 @@ body {
   /* Placeholder de foto: el patrón a lápiz sobre papel */
   .photo-placeholder {
     background-color: var(--color-paper-shade);
-    background-image: url('/math-pattern-pencil.svg');
+    background-image: var(--pattern);
     background-size: 320px 320px;
   }
 }

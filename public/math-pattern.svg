@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
   <!-- Patrón original de garabatos matemáticos para el fondo nocturno.
-       Trazo blanco: la opacidad la pone la capa en CSS. Todo queda a 10px o más
+       Versión tiza para el modo oscuro: blanco con transparencia. Todo queda a 10px o más
        del borde, así el mosaico se repite sin cortes. -->
-  <g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
     <!-- Grafo con 5 nodos -->
     <g transform="translate(190 22) rotate(-6)">
       <path d="M10 14 L46 6 L74 34 L40 58 L8 46 Z M10 14 L40 58 M46 6 L40 58"/>
@@ -34,7 +34,7 @@
     </g>
     <!-- Círculo con radio -->
     <g transform="translate(330 318)">
-      <circle cx="34" cy="34" r="30"/><path d="M34 34 L58 16"/><circle cx="34" cy="34" r="2" fill="#fff"/>
+      <circle cx="34" cy="34" r="30"/><path d="M34 34 L58 16"/><circle cx="34" cy="34" r="2" fill="rgba(255,255,255,0.09)"/>
     </g>
     <!-- Histograma -->
     <g transform="translate(160 398) rotate(-4)">
@@ -55,7 +55,7 @@
     <circle cx="460" cy="400" r="2.5"/>
     <circle cx="120" cy="460" r="2.5"/>
   </g>
-  <g fill="#fff" font-family="'Times New Roman', Times, 'Liberation Serif', 'Noto Serif', serif" font-style="italic">
+  <g fill="rgba(255,255,255,0.09)" font-family="'Times New Roman', Times, 'Liberation Serif', 'Noto Serif', serif" font-style="italic">
     <text x="20" y="56" font-size="22" transform="rotate(-8 20 56)">∫ f(x) dx</text>
     <text x="320" y="64" font-size="36" transform="rotate(10 320 64)">π</text>
     <text x="392" y="70" font-size="24">√2</text>

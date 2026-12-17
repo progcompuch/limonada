@@ -134,6 +134,10 @@ Un cuaderno universitario de hoja blanca, con stickers de la rana.
 - **Hoja:** papel `#fdfcf8` con cuadrícula de 24 px, el patrón de garabatos matemáticos
   `public/math-pattern-pencil.svg` a lápiz, y en pantallas medianas o más grandes los
   agujeros del espiral y la línea roja del margen. Todo está en `src/styles/global.css`.
+- **Modo oscuro:** sigue al sistema, y el botón de luna/sol del menú guarda la elección. Usa la
+  paleta nocturna de Telegram Desktop tal cual y el patrón en tiza `public/math-pattern.svg`.
+  Los colores van en `:root[data-theme='dark']` en `global.css`; para algo puntual existe la
+  variante `dark:` de Tailwind.
 - **Tintas:** los colores del modo nocturno de Telegram Desktop pasados a lápiz pasta: azul
   `pen`, rojo `margin`, y el destacador celeste `marker`.
 - **Piezas:** fichas (`.index-card`), fotos polaroid con cinta, un post-it, filas de
