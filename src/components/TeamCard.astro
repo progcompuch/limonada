@@ -96,8 +96,8 @@ const tickFor = (kind: Achievement['kind']) =>
             <span class="text-ink-soft">{m.name}</span>
             {m.handle && (
               <span
-                class:list={['font-mono text-xs', ink ? 'font-semibold' : 'text-pen']}
-                style={ink ? `color: ${ink.color}` : undefined}
+                class:list={['font-mono text-xs', ink ? 'font-semibold text-(--cf) dark:text-(--cf-night)' : 'text-pen']}
+                style={ink ? `--cf: ${ink.color}; --cf-night: ${ink.night}` : undefined}
                 title={ink?.label}
               >
                 {m.handle}
