@@ -55,7 +55,7 @@
     <circle cx="460" cy="400" r="2.5"/>
     <circle cx="120" cy="460" r="2.5"/>
   </g>
-  <g fill="#fff" font-family="Georgia, 'Times New Roman', serif" font-style="italic">
+  <g fill="#fff" font-family="'Times New Roman', Times, 'Liberation Serif', 'Noto Serif', serif" font-style="italic">
     <text x="20" y="56" font-size="22" transform="rotate(-8 20 56)">∫ f(x) dx</text>
     <text x="320" y="64" font-size="36" transform="rotate(10 320 64)">π</text>
     <text x="392" y="70" font-size="24">√2</text>
@@ -71,8 +71,11 @@
     <text x="360" y="446" font-size="30">λ</text>
     <text x="414" y="456" font-size="24" font-style="normal">Δ</text>
     <text x="432" y="128" font-size="13" transform="rotate(8 432 128)">a ≡ b</text>
-    <text x="429" y="196" font-size="12" font-style="normal" transform="rotate(8 429 196)">1 0</text>
-    <text x="429" y="212" font-size="12" font-style="normal" transform="rotate(8 429 212)">0 1</text>
+    <!-- Entradas de la matriz: mismo transform que los corchetes, una celda por número -->
+    <g transform="translate(420 168) rotate(8)">
+      <text x="15" y="18" font-size="15" font-style="normal" text-anchor="middle">1</text><text x="31" y="18" font-size="15" font-style="normal" text-anchor="middle">0</text>
+      <text x="15" y="37" font-size="15" font-style="normal" text-anchor="middle">0</text><text x="31" y="37" font-size="15" font-style="normal" text-anchor="middle">1</text>
+    </g>
     <text x="34" y="347" font-size="15" font-style="normal" text-anchor="middle">3</text>
     <text x="62" y="347" font-size="15" font-style="normal" text-anchor="middle">1</text>
     <text x="90" y="347" font-size="15" font-style="normal" text-anchor="middle">4</text>
