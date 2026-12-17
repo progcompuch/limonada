@@ -52,19 +52,26 @@ Participación financiada por el [DCC](https://dcc.uchile.cl) y [auspiciadores](
 
 ### Martín Ruiz-Tagle (**MartinRT**)
 
-**Carrete:** Lorem ipsum.
+**Carrete:** 
+El ambiente era demasiado europeo, nos costó que socializaran con nosotros, pero una ves que lo logramos estuvo muy entretenido.
 
-**Comida:** Lorem ipsum.
+**Comida:**
+Nos dieron pizzas todos los días. Pero unas pizzas increíbles así que no me quejo. La comida local no era nada de otro mundo, lo mejor que comimos fueron unos kebabs.
 
-**Comunidad:** Lorem ipsum.
+**Comunidad:**
+Es siempre difícil socializar en los ambientes de programación competitiva, y no fue la excepción, pero vale la pena ya que la gente es muy amable e interesante. 
 
-**Dificultad:** Lorem ipsum.
+**Dificultad:**
+Sin duda los problemas eran muy desafiantes y veíamos en paralelo como a la gente del training camp en china le había ido con estos problemas, lo cual nos mostraba una gran diferencia, no solo en cuantos problemas resolvían sino que en cuales. Hubo algunos problemas que encontramos fáciles que poca gente en china sacó, y problemas que para ellos se les dió más fáciles que otros. Los problemas que eran se les facilitan a ellos suelen ser el uso de estructuras “conocidas” de manera complicada. Mientras que a nosotros se nos facilitaban problemas con ideas más creativas e implementaciones simples.
 
-**Calidad de problemas:** Lorem ipsum.
+**Calidad de problemas:**
+Los problemas de la OCPC son de alta gama, siempre muy desafiantes y frecuentemente con ideas muy bonitas por detrás. De todos modos los contest de cada día no estan hechos necesariamente por la misma persona por que esto varia mucho.
 
-**Clases:** Lorem ipsum.
+**Clases:**
+En lugar de clases teníamos resolución de los problemas del contest, esto dado que una clase al nivel que se enfoca la OCPC cubriría cosas muy especificas, ya que conceptos más generales se asumen por sabidos. Lamentablemente la resolución no era de otro mundo, ya que cada equipo queda con un problema distinto al final y fue bien difícil que le sirviera a todos.
 
-**Lo recomiendas?:** Lorem ipsum.
+**Lo recomiendas?:**
+Si, definitivamente. Fue una experiencia muy bonita e intensa, no parábamos de pensar en los problemas, al terminar el contest costaba llegar a descansar, sino que nos poníamos a resolver los problemas con los que estuvimos a punto o incluso los que se veían más lejos pero que muchas veces lográbamos domar.
 
 ## Fotos (Lorem ipsum)
 
