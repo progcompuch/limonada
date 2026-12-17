@@ -23,3 +23,11 @@ Participación financiada por el [DCC](https://dcc.uchile.cl). El [9° Campament
 - Pau
 - Sofia
 
+## Fotos
+
+- Foto: `/images/camps/2026/valdivia/foto1.jpg`
+- Foto: `/images/camps/2026/valdivia/foto2.jpg`
+- Foto: `/images/camps/2026/valdivia/foto3.jpg`
+- Foto: `/images/camps/2026/valdivia/foto4.jpg`
+- Foto: `/images/camps/2026/valdivia/foto5.jpg`
+- Foto: `/images/camps/2026/valdivia/foto6.jpg`
