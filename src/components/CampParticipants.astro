@@ -1,0 +1,52 @@
+---
+// Una ficha con la lista de quienes fueron, en columnas (y la foto debajo).
+import type { Camp } from '../lib/content';
+import { experiencias, count } from '../lib/textos';
+import { framing } from '../lib/fotos';
+import { loadProfiles } from '../lib/profiles';
+
+const t = experiencias.camp;
+
+interface Props {
+  camp: Camp;
+  /** El campamento de la dirección: sus títulos van un nivel más arriba */
+  current: boolean;
+  class?: string;
+}
+const { camp, current, class: className } = Astro.props;
+const Sub = current ? 'h2' : 'h3';
+const profile = await loadProfiles();
+const link = 'underline decoration-pen/40 underline-offset-4 hover:decoration-pen';
+const caption = [camp.place.split(',')[0], camp.year].filter(Boolean).join(', ');
+---
+
+{camp.participants && (
+  <section class={className}>
+    <div class="index-card rounded-xs p-8 md:p-10 reveal">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 mb-6 pb-4 border-b-2 border-margin/50">
+        <Sub class="text-3xl md:text-4xl font-semibold tracking-tight">{t.participants}</Sub>
+        <p class="text-sm text-ink-muted">
+          {count(camp.participants.members.length, t.onePerson, t.people)}
+        </p>
+      </div>
+      <ul class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-10 gap-y-3">
+        {camp.participants.members.map((m) => (
+          <li class="flex items-baseline justify-between gap-4 border-b border-dashed border-rule-strong pb-3">
+            <span class="text-ink-soft">{m.name}</span>
+            {profile(m) ? (
+              <a href={profile(m)} target="_blank" rel="noopener noreferrer" class:list={['font-mono text-sm text-pen', link]}>{m.handle ?? 'perfil'}</a>
+            ) : (
+              <span class="font-mono text-sm text-pen">{m.handle}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+    {camp.participants.photo && (
+      <figure class="polaroid tape max-w-3xl mx-auto mt-12 reveal">
+        <img src={camp.participants.photo} alt={`Participantes, ${camp.title}`} class:list={['w-full max-h-[520px]', framing(camp.participants.photo).class]} style={framing(camp.participants.photo).style} />
+        <figcaption class="py-3 text-center text-sm text-ink-muted">{caption}</figcaption>
+      </figure>
+    )}
+  </section>
+)}

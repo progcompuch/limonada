@@ -8,6 +8,15 @@
 
 Participación financiada por el [DCC](https://dcc.uchile.cl). El [9° Campamento Invernal de Programación Competitiva](https://cipc.progcomp.cl) (CIPC) se realizó en **Valdivia** del **20 al 31 de Julio 2026**.
 
+## Fotos
+
+- Foto: `/images/camps/2026/valdivia/foto1.jpg`
+- Foto: `/images/camps/2026/valdivia/foto2.jpg`
+- Foto: `/images/camps/2026/valdivia/foto3.jpg`
+- Foto: `/images/camps/2026/valdivia/foto4.jpg`
+- Foto: `/images/camps/2026/valdivia/foto5.jpg`
+- Foto: `/images/camps/2026/valdivia/foto6.jpg`
+
 ## Participantes
 
 - Ale
@@ -22,12 +31,3 @@ Participación financiada por el [DCC](https://dcc.uchile.cl). El [9° Campament
 - Mati
 - Pau
 - Sofia
-
-## Fotos
-
-- Foto: `/images/camps/2026/valdivia/foto1.jpg`
-- Foto: `/images/camps/2026/valdivia/foto2.jpg`
-- Foto: `/images/camps/2026/valdivia/foto3.jpg`
-- Foto: `/images/camps/2026/valdivia/foto4.jpg`
-- Foto: `/images/camps/2026/valdivia/foto5.jpg`
-- Foto: `/images/camps/2026/valdivia/foto6.jpg`

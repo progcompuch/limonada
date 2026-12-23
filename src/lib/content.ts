@@ -185,6 +185,8 @@ export interface Camp {
   teams: CampTeam[];
   /** "## Participantes": quienes fueron, sin equipos (campamentos nacionales); cuántos varía cada año */
   participants: CampTeam | null;
+  /** true si "## Participantes" está después de "## Fotos" en el archivo: la lista va al final */
+  participantsLast: boolean;
   reviews: Review[];
   /** El título de "## Fotos..."; null si no hay fotos */
   photosTitle: string | null;
@@ -251,6 +253,8 @@ function parseCamp(file: string, raw: string): Camp {
     : null;
   const donorsBlock = blocks.find((b) => b.level === 2 && b.title.startsWith('Auspiciadores'));
   const photosBlock = blocks.find((b) => b.level === 2 && b.title.startsWith('Fotos'));
+  const participantsLast =
+    !!participantsBlock && !!photosBlock && blocks.indexOf(participantsBlock) > blocks.indexOf(photosBlock);
   // "Lugar: Campinas, Brasil": el país para los internacionales, la ciudad para los nacionales
   const place = one(top, 'Lugar') ?? '';
   const parts = place.split(',').map((p) => p.trim()).filter(Boolean);
@@ -268,6 +272,7 @@ function parseCamp(file: string, raw: string): Camp {
     intro: top.paragraphs[0] ?? '',
     teams,
     participants,
+    participantsLast,
     reviews,
     photosTitle: photosBlock?.title ?? null,
     photos: (photosBlock?.fields.get('Foto') ?? []).map((p) => parsePhoto(p)).filter((p): p is string => p !== null),
