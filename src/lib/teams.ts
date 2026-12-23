@@ -10,8 +10,12 @@
 // se juegan. Las filas de un mismo equipo en distintos eventos se juntan por integrantes en común o
 // por nombre parecido.
 //
+// Lo que falta en los scoreboards (equipos, integrantes, fotos, puestos) se completa por ahora con una
+// copia de las tarjetas de equipo de joliva (cards.ts). Si el dato está en la API, gana la API.
+//
 // Si la API falla, la compilación se detiene: mejor no publicar un sitio con equipos faltantes.
 import type { Achievement, Member, Team } from './content';
+import { teamCards, type Card } from './cards';
 import { equipos, fill } from './textos';
 
 export const API_URL = (import.meta.env.PROGCOMP_API_URL ?? 'https://progcomp.joliva.cl:8443').replace(/\/$/, '');
@@ -64,6 +68,14 @@ interface Entry {
   chileRank: number | null;
 }
 
+// Personas que cambiaron de apellido y siguen con el anterior en algún scoreboard.
+const RENAMED = new Map([['Javier Valdés', 'Javier Marinkovic']]);
+const currentName = (name: string | null) => (name && RENAMED.get(name.trim())) ?? name;
+const withCurrentNames = (row: EventRow): EventRow => ({
+  ...row,
+  members: row.members.map((m) => ({ ...m, name: currentName(m.name), displayName: currentName(m.displayName) })),
+});
+
 async function fetchEntries(): Promise<Entry[]> {
   const catalog = await fetchJson<{ event: string; years: number[] }[]>(
     `${API_URL}/api/icpc-events/catalog`,
@@ -83,7 +95,7 @@ async function fetchEntries(): Promise<Entry[]> {
         event,
         eventYear,
         season: eventYear - SEASON_OFFSET[event],
-        row,
+        row: withCurrentNames(row),
         chileRank: row.officialRank === null ? null : chilean.indexOf(row) + 1 || null,
       }));
     }),
@@ -99,14 +111,15 @@ const similarNames = (a: string, b: string) => {
   const [x, y] = [plain(a), plain(b)];
   return x === y || x.startsWith(y + ' ') || y.startsWith(x + ' ');
 };
-const memberKeys = (row: EventRow) =>
+type Roster = Pick<EventRow, 'name' | 'members'>;
+const memberKeys = (row: Roster) =>
   new Set(
     row.members.flatMap((m) => [m.nickname && `@${m.nickname.toLowerCase()}`, m.name && plain(m.name)]).filter(Boolean),
   );
 
 // Dos filas son el mismo equipo si comparten al menos dos integrantes (por nickname o nombre) o
 // tienen nombres parecidos.
-function sameTeam(a: EventRow, b: EventRow) {
+function sameTeam(a: Roster, b: Roster) {
   const keys = memberKeys(a);
   const shared = b.members.filter(
     (m) => (m.nickname && keys.has(`@${m.nickname.toLowerCase()}`)) || (m.name && keys.has(plain(m.name))),
@@ -129,8 +142,8 @@ function samePerson(a: string, b: string) {
 
 // Los integrantes salen de la fila que más tenga; a quien venga sin nickname se le busca en las
 // otras filas del mismo equipo (otro evento puede tenerlo enlazado a su cuenta).
-function mergeMembers(rows: EventRow[]): Member[] {
-  const named = (r: EventRow) => r.members.filter((m) => m.displayName ?? m.name).length;
+function mergeMembers(rows: Roster[]): Member[] {
+  const named = (r: Roster) => r.members.filter((m) => m.displayName ?? m.name).length;
   const base = [...rows].sort((a, b) => named(b) - named(a))[0];
   const others = rows.flatMap((r) => r.members).filter((m) => m.nickname);
   return base.members
@@ -159,7 +172,7 @@ function qualification(kind: 'lac' | 'wf', entry: Entry): Achievement {
   return { kind, text };
 }
 
-function toTeam(season: number, entries: Entry[]): Team & { tcpRank: number | null } {
+function toTeam(season: number, entries: Entry[], card?: Card): Team & { tcpRank: number | null } {
   const by = (event: EventKey) => entries.find((e) => e.event === event);
   const ordered = EVENTS.flatMap((event) => entries.filter((e) => e.event === event));
   const regional = by('latam');
@@ -167,21 +180,25 @@ function toTeam(season: number, entries: Entry[]): Team & { tcpRank: number | nu
   const pda = by('pda');
   const wf = by('wf');
 
+  const rosters: Roster[] = [...ordered.map((e) => e.row), ...(card ? [card] : [])];
+  const photos = [...new Set(ordered.flatMap((e) => (e.row.photos ?? []).map(absolute)))];
+  const tcpRank = tcp?.row.officialRank ?? card?.tcpRank ?? null;
+
   const achievements: Achievement[] = [];
-  if (tcp?.row.officialRank != null)
-    achievements.push({ kind: 'tcp', text: fill(equipos.achievements.tcp, { puesto: tcp.row.officialRank }) });
+  if (tcpRank !== null)
+    achievements.push({ kind: 'tcp', text: fill(equipos.achievements.tcp, { puesto: tcpRank }) });
   if (pda) achievements.push(qualification('lac', pda));
   if (wf) achievements.push(qualification('wf', wf));
 
   return {
-    name: ordered[0].row.name,
+    name: rosters[0].name,
     year: season,
-    members: mergeMembers(ordered.map((e) => e.row)),
-    placeChile: regional?.chileRank ?? null,
-    placeWide: regional?.row.officialRank ?? null,
+    members: mergeMembers(rosters),
+    placeChile: regional?.chileRank ?? card?.placeChile ?? null,
+    placeWide: regional?.row.officialRank ?? card?.placeWide ?? null,
     achievements,
-    photos: [...new Set(ordered.flatMap((e) => (e.row.photos ?? []).map(absolute)))],
-    tcpRank: tcp?.row.officialRank ?? null,
+    photos: photos.length ? photos : (card?.photos ?? []),
+    tcpRank,
   };
 }
 
@@ -203,11 +220,20 @@ async function loadIcpcTeams(): Promise<Team[]> {
       seasons.set(entry.season, teams);
     }
   }
+  // Cada tarjeta completa al equipo de su año con el que calce, o es un equipo sin scoreboard.
+  const cardOf = new Map<Entry[], Card>();
+  for (const card of teamCards) {
+    const teams = seasons.get(card.year) ?? [];
+    let team = teams.find((t) => !cardOf.has(t) && t.some((e) => sameTeam(e.row, card)));
+    if (!team) teams.push((team = []));
+    cardOf.set(team, card);
+    seasons.set(card.year, teams);
+  }
   return [...seasons.entries()]
     .sort((a, b) => b[0] - a[0])
     .flatMap(([season, teams]) =>
       teams
-        .map((t) => toTeam(season, t))
+        .map((t) => toTeam(season, t, cardOf.get(t)))
         .sort(
           (a, b) =>
             rank(a.placeWide) - rank(b.placeWide) || rank(a.placeChile) - rank(b.placeChile) || rank(a.tcpRank) - rank(b.tcpRank),

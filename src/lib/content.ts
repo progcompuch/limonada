@@ -93,7 +93,7 @@ export function parseBlocks(md: string): Block[] {
 
 const one = (b: Block, key: string) => b.fields.get(key)?.[0] ?? null;
 
-function parseMember(text: string): Member {
+export function parseMember(text: string): Member {
   const clean = text.replace(/\*\*/g, '');
   const m = clean.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
   return m ? { name: m[1], handle: m[2] } : { name: clean, handle: null };

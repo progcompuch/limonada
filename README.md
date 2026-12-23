@@ -62,7 +62,7 @@ Los datos están en el resto de `content/`, y `src/lib/content.ts` los lee:
 | Página | Fuente |
 |---|---|
 | `/` | `textos/portada.md` + datos calculados de los equipos ICPC |
-| `/equipos/icpc/` | API de progcomp.joliva.cl (ver abajo) |
+| `/equipos/icpc/` | API de progcomp.joliva.cl + `equipos-icpc.json` (ver abajo) |
 | `/equipos/ieeextreme/` | `ieeextreme.md` |
 | `/experiencias/<lugar-año>/` | un archivo por campamento en `content/experiencias/` |
 
@@ -96,8 +96,8 @@ entradas de ese menú están en `src/lib/sections.ts`.
 ### Equipos ICPC desde la API
 
 Los equipos ICPC se arman **al compilar** desde los scoreboards de progcomp.joliva.cl, los mismos
-de sus páginas Ranking > ICPC (`src/lib/teams.ts`). No se usan las tarjetas de equipo
-(`/api/team-cards`), que van a dejar de existir. El código de la API está en `ProgCompJOlivaApi`
+de sus páginas Ranking > ICPC (`src/lib/teams.ts`). No se consultan las tarjetas de equipo
+(`/api/team-cards`), que van a dejar de existir; hay una copia guardada (ver más abajo). El código de la API está en `ProgCompJOlivaApi`
 (`Controllers/IcpcEvents/IcpcEventsController.cs`).
 
 - `GET /api/icpc-events/catalog` dice qué años tiene cada evento, y
@@ -108,10 +108,14 @@ de sus páginas Ranking > ICPC (`src/lib/teams.ts`). No se usan las tarjetas de 
   tener al menos dos integrantes en común o un nombre parecido.
 - De los scoreboards sale todo: nombre, integrantes (con su nickname, si tienen cuenta), puesto,
   medalla y fotos. El puesto en Chile se cuenta entre las filas chilenas de la Regional.
-- Lo que falte en joliva falta en el sitio: un año sin scoreboard no tiene equipos, y un equipo sin
-  integrantes o fotos en el scoreboard sale sin ellos. Se completa desde el admin de joliva
-  (integrantes y fotos de cada fila, o importar un año) y aparece al volver a publicar.
-- Las fotos se enlazan directo a la API; si un equipo tiene varias, se hojean con flechas.
+- Lo que falte en los scoreboards se completa, por ahora, con una copia de las tarjetas de equipo
+  sacada el 2026-12-23: `content/equipos-icpc.json` y `public/images/icpc/`, leídos por
+  `src/lib/cards.ts`. Aporta los equipos sin scoreboard (2011-2016) y los integrantes, fotos y
+  puestos que falten. Si un dato está en la API, gana la API: al completarlo desde el admin de
+  joliva, reemplaza a la copia en la siguiente publicación.
+- Cuando los scoreboards estén completos, se borran el JSON, las fotos, `cards.ts` y su uso en
+  `teams.ts`.
+- Las fotos de los scoreboards se enlazan directo a la API; si un equipo tiene varias, se hojean con flechas.
 - Los nombres de usuario llevan el color de su rango en Codeforces (`src/lib/rating.ts`).
 - Si la API falla, la compilación se detiene en vez de publicar equipos faltantes.
 - Para usar otra API: `PROGCOMP_API_URL=https://... npm run build`.
