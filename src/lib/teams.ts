@@ -69,7 +69,10 @@ interface Entry {
 }
 
 // Personas que cambiaron de apellido y siguen con el anterior en algún scoreboard.
-const RENAMED = new Map([['Javier Valdés', 'Javier Marinkovic']]);
+const RENAMED = new Map([
+  ['Javier Valdés', 'Javier Marinkovic'],
+  ['Pablo Astudillo', 'Pablo Quinteros'],
+]);
 const currentName = (name: string | null) => (name && RENAMED.get(name.trim())) ?? name;
 const withCurrentNames = (row: EventRow): EventRow => ({
   ...row,
